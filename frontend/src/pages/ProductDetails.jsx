@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 
 const ProductDetails = ({product}) => {
@@ -9,8 +9,11 @@ const ProductDetails = ({product}) => {
     const[loading,setLoading]=useState(true)
     const[error,setError]=useState(null)
     const {addToCart}=useCart()
+    const navigate=useNavigate()
+
       useEffect(()=>{
-            fetch(`${BASEURL}/api/product/${id}`)
+        console.log(id)
+            fetch(`${BASEURL}/api/product/${id}/`)
             .then((response)=>{
                 if(!response.ok){
                     throw new Error("Failed to fetch")
@@ -39,6 +42,13 @@ const ProductDetails = ({product}) => {
         }
         if(!Product)
         {return <div>No product Found</div>}
+    const handleAddToCart=()=>{
+        if(!localStorage.getItem('access_token')){
+                navigate('/login');
+                return
+        }
+        addToCart(Product.id)
+    }
   return (
     <div className='min-h-screen bg-gray-100 flex justify-center items-center py-10'>
         <div className='bg-white shadow-lg rounded-2xl p-8 max-w-3xl w-full'>
@@ -54,7 +64,7 @@ const ProductDetails = ({product}) => {
                     </h1>
                     <p className='text-gray-600 mb-4'>{Product.description}</p>
                     <p className='text-2xl font-semibold text-green-600 mb-6'> {Product.price}</p>
-                    <button onClick={()=>addToCart(Product)} className='bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700'>Add to Cart 🛒</button>
+                    <button onClick={handleAddToCart} className='bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700'>Add to Cart 🛒</button>
                     {/*home button */}
                     <div className='mt-4'>
                         <a className='text-blue-600 hover:underline' href="/">

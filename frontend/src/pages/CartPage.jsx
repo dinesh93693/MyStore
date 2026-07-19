@@ -1,9 +1,9 @@
+import { Link } from 'react-router-dom';
 import {useCart} from '../context/CartContext'
-
 function CartPage(){
-    const{cartItems,removeFromCart,updateQuantity}=useCart()
-    console.log(cartItems);
-    const total=cartItems.reduce(
+    const{cartItems,total,removeFromCart,updateQuantity}=useCart()
+    const BASEURL=import.meta.env.VITE_DJANGO_BASE_URL;
+    const Total=cartItems.reduce(
         (acc,item)=>acc+item.price*item.quantity,
         0
     );
@@ -14,12 +14,15 @@ function CartPage(){
                 {
                     cartItems.map((item)=>(
                         <div className='flex items-center justify-between mb-4' key={item.id}>
+                            <div className='flex items-baseline gap-4'>
+                                {item.product_image &&(<img src={`${BASEURL}${item.product_image}/`} className="w-24 h-24 object-cover rounded-lg border" alt={item.product_name}/>)}
+                            </div>
                             <div>
                                 <h2 className='text-lg font-semibold'>
-                                {item.name}
+                                {item.product_name}
                                 </h2>
                                 <p className='text-lg font-semibold'>
-                                        {item.price}
+                                        {item.product_price}
                                 </p>
 
                             </div>
@@ -50,6 +53,9 @@ function CartPage(){
                 <div className='border-t pt-4 mt-4 flex justify-between items-center'>
                     <h2 className='text-xl font-bold'>Total:</h2>
                     <p className='text=xl font-semibold'>{total.toFixed(2)}</p>
+                    <Link to="/checkout" className='bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition duration-300'>
+                    Proceed To Checkout
+                    </Link>
                 </div>
             </div>
 
